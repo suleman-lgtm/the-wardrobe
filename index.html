@@ -207,7 +207,7 @@ if (window.matchMedia('(max-width:760px)').matches) document.querySelectorAll('#
 const KEY = 'wardrobe-proposal-v1', all = () => [...document.querySelectorAll('input[name],textarea[name]')];
 let store = {}; try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 all().forEach(i => { if (store[i.name] && !i.readOnly) i.value = store[i.name]; });
-let tm; document.addEventListener('input', e => { if (!e.target.name) return; e.target.classList.remove('bad'); clearTimeout(tm); tm = setTimeout(() => { const o = {}; all().forEach(i => { if (i.value.trim()) o[i.name] = i.value; }); try { localStorage.setItem(KEY, JSON.stringify(o)); $('#saved').textContent = 'Saved on this device'; } catch (e) {} }, 500); });
+let tm, sent = false; document.addEventListener('input', e => { if (!e.target.name || sent) return; e.target.classList.remove('bad'); clearTimeout(tm); tm = setTimeout(() => { const o = {}; all().forEach(i => { if (i.value.trim()) o[i.name] = i.value; }); try { localStorage.setItem(KEY, JSON.stringify(o)); $('#saved').textContent = 'Saved on this device'; } catch (e) {} }, 500); });
 // photos, fetched in small batches from the private folder
 const phs = [...document.querySelectorAll('[data-img]')], names = [...new Set(phs.map(p => p.dataset.img))];
 const put = m => phs.forEach(p => { const u = m[p.dataset.img]; if (u) p.style.backgroundImage = 'url(' + u + ')'; });
@@ -231,7 +231,7 @@ $('#dl').addEventListener('click', () => { const css = 'body{font-family:Georgia
 $('#go').addEventListener('click', () => { const o = {}; let bad = null; all().forEach(i => { const v = i.value.trim(); if (v) o[i.name] = v; if (i.required && !v) { i.classList.add('bad'); bad = bad || i; } });
   if (bad) { $('#msg').textContent = 'Please complete the marked boxes: house name, city, contact, currency and your name.'; bad.scrollIntoView({ block: 'center' }); return; }
   const b = $('#go'); b.disabled = true; $('#msg').textContent = 'Sending your proposal...';
-  const ok = () => { buildCopy(new Date().toLocaleString()); try { localStorage.removeItem(KEY); } catch (e) {} $('#app').style.display = 'none'; $('#done').style.display = 'block'; window.scrollTo(0, 0); };
+  const ok = () => { sent = true; clearTimeout(tm); buildCopy(new Date().toLocaleString()); try { localStorage.removeItem(KEY); } catch (e) {} $('#app').style.display = 'none'; $('#done').style.display = 'block'; window.scrollTo(0, 0); };
   const fail = e => { b.disabled = false; $('#msg').textContent = 'Could not send. Your entries are still saved on this device. Please check your connection and try again. (' + (e && e.message || e) + ')'; };
   if (window.WCFG) { const fd = new URLSearchParams(), N = WCFG.entries; ['maker_name', 'maker_city', 'maker_contact', 'quote_currency', 'grand_total_labour_only'].forEach(k => fd.append(N[k], o[k] || '')); fd.append(N.data, JSON.stringify(o));
     fetch(WCFG.post, { method: 'POST', mode: 'no-cors', body: fd }).then(ok).catch(fail); }
