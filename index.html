@@ -66,6 +66,7 @@ details ul{margin:12px 0 4px;padding-left:18px}details li{margin:0 0 7px}details
 .sig p{color:var(--mute);font-size:14px;margin:0 0 12px}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0 22px}.strip .ph{aspect-ratio:167/235}
 .strip figure{margin:0}.strip figcaption{font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-top:7px}
+.exrow{grid-template-columns:3fr 1fr 1fr}
 .note{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;color:var(--mute);font-size:13.5px}
 .sum{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px 16px;align-items:center}
 .sum .d{font-size:21px}.sum small{font-family:Mulish,sans-serif;font-size:14.5px;margin-left:14px}
@@ -78,7 +79,7 @@ footer{padding:40px 0 70px;text-align:center}
 @media(max-width:760px){
  body{font-size:15.5px}.wrap{padding:0 18px}
  .cover{grid-template-columns:1fr}.cover .txt{margin:16px;padding:34px 26px}.cover .ph{min-height:60vh}
- .g2,.g3,.g4,.sum{grid-template-columns:1fr}.sum b.h{display:none}
+ .g2,.g3,.g4,.sum,.exrow{grid-template-columns:1fr}.exrow{margin-bottom:26px!important}input,textarea{font-size:16px}.sum b.h{display:none}
  .item{grid-template-columns:1fr;gap:18px}.item .ph{max-width:260px}
  .sig{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}
  .bar nav{display:none}h2{font-size:32px}.item h3{font-size:25px}.band i{margin-left:0;width:100%}
@@ -187,7 +188,7 @@ D.items.forEach(i => { const k = i.code[0];
   const m = fld(i.code + '_material', i.mode === 't' ? 'Metres of cloth the client must bring, per piece' : 'Material proposed: maker, article, origin'); m.style.gridColumn = 'span 2'; g2.appendChild(m); g2.appendChild(fld(i.code + '_weeks', 'By 27 May? yes / no'));
   r.appendChild(g1); r.appendChild(g2); it.appendChild(ph); it.appendChild(r); sec.appendChild(it); });
 [['summary', 'Summary']].forEach(a => { const x = E('a', '', a[1]); x.href = '#' + a[0]; nav.appendChild(x); });
-for (let n = 1; n <= 6; n++) { const g = E('div', 'grid'); g.style.gridTemplateColumns = '3fr 1fr 1fr'; g.style.marginBottom = '12px'; g.appendChild(fld('extra' + n + '_description', n === 1 ? 'Description and material' : '')); g.appendChild(fld('extra' + n + '_unit_price', n === 1 ? 'Unit price' : '')); g.appendChild(fld('extra' + n + '_weeks', n === 1 ? 'By 27 May? yes / no' : '')); $('#ex').appendChild(g); }
+for (let n = 1; n <= 6; n++) { const g = E('div', 'grid exrow'); g.style.marginBottom = '12px'; g.appendChild(fld('extra' + n + '_description', n === 1 ? 'Description and material' : '')); g.appendChild(fld('extra' + n + '_unit_price', n === 1 ? 'Unit price' : '')); g.appendChild(fld('extra' + n + '_weeks', n === 1 ? 'By 27 May? yes / no' : '')); $('#ex').appendChild(g); }
 const inp = n => { const i = E('input'); i.name = n; return i; };
 Object.keys(D.lots).forEach(k => { const s = E('span', 'd', 'Lot ' + k); s.appendChild(E('small', '', D.lots[k].name)); $('#sum').appendChild(s); $('#sum').appendChild(inp('total_' + k + '_labour_only')); $('#sum').appendChild(inp('total_' + k + '_with_cloth')); });
 { const s = E('span', 'd', 'Grand total'); s.style.fontSize = '25px'; $('#sum').appendChild(s); $('#sum').appendChild(inp('grand_total_labour_only')); $('#sum').appendChild(inp('grand_total_with_cloth')); }
