@@ -71,7 +71,7 @@ details ul{margin:12px 0 4px;padding-left:18px}details li{margin:0 0 7px}details
 .sum{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px 16px;align-items:center}
 .sum .d{font-size:21px}.sum small{font-family:Mulish,sans-serif;font-size:14.5px;margin-left:14px}
 .btn{display:inline-block;background:var(--ink);color:var(--ivory);border:1px solid var(--brass);font:700 12px Mulish,sans-serif;letter-spacing:.24em;text-transform:uppercase;padding:18px 44px;cursor:pointer}
-.btn:hover{background:#000}.btn[disabled]{opacity:.5;cursor:wait}
+.btn:hover{background:#000}.btn.alt{background:transparent;color:var(--ink)}.btn.alt:hover{background:var(--stone)}.note a{color:var(--brass)}.btn[disabled]{opacity:.5;cursor:wait}
 #msg{margin:16px 0 0;font-size:15px}
 #done{display:none;text-align:center;padding:120px 20px}
 #done h2{font-size:46px}
@@ -164,7 +164,9 @@ footer{padding:40px 0 70px;text-align:center}
   <label class="req"><span>Name</span><input name="signed_name" required></label>
   <label><span>Position</span><input name="signed_title"></label>
   <label><span>Date</span><input name="signed_date"></label></div>
- <p style="margin:34px 0 0"><button class="btn" id="go" type="button">Submit proposal</button></p><p id="msg"></p>
+ <p style="margin:34px 0 0"><button class="btn" id="go" type="button">Submit proposal</button> <button class="btn alt" id="sv" type="button" style="margin-left:10px">Save and come back later</button></p><p id="msg"></p>
+ <p class="note" id="svnote" style="display:none;margin-top:6px">Your entries are saved in this browser on this device. Open this page again in the same browser and they will be here. To continue on another device, <a href="#" id="svdl">download your progress file</a> and load it there.</p>
+ <p class="note" style="margin-top:14px">Started on another device? <a href="#" id="ldlink">Load a progress file</a><input type="file" id="ldfile" accept=".json,application/json" style="display:none"></p>
 </section>
 </main>
 <footer class="wrap"><p class="note">Reference images show cut and style only. No brand names, labels or logos are to be reproduced.</p></footer>
@@ -219,6 +221,11 @@ const buildCopy = (when) => { const c = $('#copy'); c.textContent = ''; const ge
   c.appendChild(E('p', 'hd', 'The Wardrobe: copy of the proposal submitted ' + when + '. Reference images and the full standard are on the catalogue page.'));
   const tbl = (title, rows) => { if (!rows.length) return; c.appendChild(E('h3', '', title)); const t = E('table'); rows.forEach(r => { const tr = E('tr'); tr.appendChild(E('td', '', r[0])); tr.appendChild(E('td', '', r[1])); t.appendChild(tr); }); c.appendChild(t); };
   tbl('Your details, totals and terms', gen); tbl('Prices by piece', order.map(k => [k + '  ' + titles[k], per[k].join('; ')])); };
+const snap = () => { const o = {}; all().forEach(i => { if (i.value.trim()) o[i.name] = i.value; }); return o; };
+$('#sv').addEventListener('click', () => { let okSave = true; try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) { okSave = false; } $('#msg').textContent = okSave ? 'Saved. You can close this page and come back to finish.' : 'This browser would not save your entries. Download your progress file instead.'; $('#saved').textContent = okSave ? 'Saved on this device' : ''; $('#svnote').style.display = 'block'; });
+$('#svdl').addEventListener('click', e => { e.preventDefault(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wardrobe: 1, saved: new Date().toISOString(), fields: snap() })], { type: 'application/json' })); a.download = 'wardrobe-proposal-progress.json'; document.body.appendChild(a); a.click(); a.remove(); });
+$('#ldlink').addEventListener('click', e => { e.preventDefault(); $('#ldfile').click(); });
+$('#ldfile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.wardrobe !== 1 || typeof j.fields !== 'object') throw 0; let n = 0; all().forEach(i => { const v = j.fields[i.name]; if (typeof v === 'string' && !i.readOnly) { i.value = v.slice(0, 2000); n++; } }); try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (x) {} $('#msg').textContent = 'Loaded ' + n + ' saved entries. Check them, then continue.'; } catch (x) { $('#msg').textContent = 'That file is not a saved Wardrobe proposal.'; } e.target.value = ''; });
 $('#prt').addEventListener('click', () => window.print());
 $('#dl').addEventListener('click', () => { const css = 'body{font-family:Georgia,serif;max-width:860px;margin:40px auto;padding:0 20px;color:#15171c}h3{font-weight:400;border-bottom:1px solid #a5843d;padding-bottom:6px;margin-top:30px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 8px 6px 0;vertical-align:top;border-bottom:1px solid #e7dfd0}td:first-child{width:42%;color:#6b665c}'; const doc = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>The Wardrobe: proposal copy</title><style>' + css + '</style></head><body><h1 style="font-weight:400">The Wardrobe: proposal copy</h1>' + $('#copy').innerHTML + '</body></html>'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html' })); a.download = 'wardrobe-proposal-copy.html'; document.body.appendChild(a); a.click(); a.remove(); });
 $('#go').addEventListener('click', () => { const o = {}; let bad = null; all().forEach(i => { const v = i.value.trim(); if (v) o[i.name] = v; if (i.required && !v) { i.classList.add('bad'); bad = bad || i; } });
